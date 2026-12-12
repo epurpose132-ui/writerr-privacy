@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WRITERR Console</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#10164a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--side:#fbfbfc;--tx:#111318;--tx2:#5d6372;--tx3:#8a90a0;--line:#e4e6eb;--acc:#3b6cf6;--accbg:#ebf0ff;--red:#e5484d;--green:#1a9f5b;--amber:#c27c0e;--r:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f13;--panel:#15181e;--side:#111318;--tx:#eceef3;--tx2:#a1a7b5;--tx3:#6f7686;--line:#232731;--accbg:#18213b}}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font:13.5px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:232px 1fr;height:100%}
+nav.rail{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px}.brand i{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--acc),#8b5cf6);display:grid;place-items:center;color:#fff}
+.brand b{display:block;font-size:14px}.brand em{font-style:normal;font-size:11.5px;color:var(--tx3)}
+.nv{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border:none;background:none;border-radius:9px;color:var(--tx2);font-weight:550;text-align:left}
+.nv:hover{background:color-mix(in srgb,var(--tx) 5%,transparent)}.nv.on{background:var(--accbg);color:var(--acc)}
+.nv svg{width:17px;height:17px;flex:none}.nv .n{margin-left:auto;font-size:11px;font-weight:700;background:var(--red);color:#fff;border-radius:9px;padding:1px 7px}
+.rail .sp{flex:1}.conn{font-size:11.5px;color:var(--tx3);padding:10px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:var(--tx3)}.dot.ok{background:var(--green)}
+main{overflow:auto}
+.top{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;padding:14px 26px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top h1{font-size:18px;margin:0;letter-spacing:-.015em}.top .ch{font-size:12px;color:var(--amber);font-weight:600;margin-left:6px}.top .grow{flex:1}
+.btn{height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:color-mix(in srgb,var(--tx) 22%,var(--line))}.btn:active{transform:scale(.98)}.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.d{color:var(--red)}.btn.sm{height:27px;padding:0 9px;font-size:12px}.btn svg{width:15px;height:15px}
+.wrap{padding:22px 26px 60px;max-width:1240px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}.stat em{font-style:normal;font-size:12px;color:var(--tx2)}.stat b{display:block;font-size:26px;letter-spacing:-.02em;margin-top:2px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px}
+.box h3{margin:0;font-size:13.5px;padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}.box h3 .grow{flex:1}
+.box .in{padding:14px 16px}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11.5px;font-weight:600;color:var(--tx3);padding:9px 16px;border-bottom:1px solid var(--line)}
+td{padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border-bottom:none}tbody tr{cursor:pointer}tbody tr:hover td{background:color-mix(in srgb,var(--tx) 3%,transparent)}
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:650;background:color-mix(in srgb,var(--tx) 7%,transparent);color:var(--tx2)}
+.b-templates{background:#e8f0ff;color:#2f5fd8}.b-stickers{background:#fff1e0;color:#b4630a}.b-fonts{background:#efe8ff;color:#6b3fd6}.b-draft{background:#f1f1f3;color:var(--tx3)}.b-open{background:#e7f6ee;color:var(--green)}.b-planned{background:#fff4dc;color:var(--amber)}.b-done{background:#eef0f4;color:var(--tx3)}
+@media (prefers-color-scheme:dark){.b-templates{background:#17264a;color:#8fb0ff}.b-stickers{background:#3a2810;color:#ffb763}.b-fonts{background:#2a1e4a;color:#b89cff}.b-draft,.b-done{background:#22252d}.b-open{background:#123323;color:#5ed69a}.b-planned{background:#3a2c0e;color:#f5c04e}}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.search{height:32px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--panel);min-width:220px}
+.seg{display:inline-flex;padding:2px;border-radius:9px;background:color-mix(in srgb,var(--tx) 6%,transparent)}.seg button{height:27px;padding:0 11px;border:none;background:none;border-radius:7px;font-size:12px;font-weight:600;color:var(--tx2)}.seg button.on{background:var(--panel);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(720px,100vw);background:var(--panel);border-left:1px solid var(--line);z-index:10;transform:translateX(102%);transition:transform .26s cubic-bezier(.23,1,.32,1);display:flex;flex-direction:column}
+.drawer.on{transform:none;box-shadow:-20px 0 60px rgba(0,0,0,.18)}.dh{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}.dh b{flex:1;font-size:15px}.db{flex:1;overflow:auto;padding:18px}
+.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--tx2);font-weight:600}.f input,.f select,.f textarea{height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:13px;color:var(--tx)}
+.f textarea{height:auto;min-height:100px;padding:8px 10px;font-size:20px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tpl{display:grid;grid-template-columns:96px 1fr auto;gap:14px;padding:12px;border:1px solid var(--line);border-radius:11px;margin-bottom:10px}
+.tpl svg{width:96px;height:134px;border-radius:5px;box-shadow:0 2px 10px rgba(0,0,0,.14)}.tpl .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin-top:8px}.tpl .g input{height:30px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{padding:3px 9px;border-radius:8px;background:var(--bg);font-size:19px}
+.fnt{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}.fnt input{flex:1;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}.fnt .pv{font-size:21px;min-width:170px}
+.note{font-size:12px;color:var(--tx3);margin:8px 0 0}
+.req{display:flex;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line)}.req:last-child{border-bottom:none}
+.req .m{flex:1;min-width:0}.req b{font-size:14px}.req p{margin:4px 0 6px;color:var(--tx2);white-space:pre-wrap;font-size:12.5px;max-height:84px;overflow:hidden}.req .meta{font-size:11.5px;color:var(--tx3);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.req .acts{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.empty{padding:34px;text-align:center;color:var(--tx3)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,10px);background:#1c1f27;color:#fff;padding:9px 15px;border-radius:999px;font-size:12.5px;font-weight:600;opacity:0;transition:.22s;pointer-events:none;z-index:20}.toast.on{opacity:1;transform:translate(-50%,0)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}.scrim.on{opacity:1;pointer-events:auto}
+@media (max-width:820px){.app{grid-template-columns:1fr}nav.rail{flex-direction:row;overflow-x:auto;padding:8px;gap:4px;border-right:none;border-bottom:1px solid var(--line)}.brand,.rail .sp,.conn{display:none}.nv{width:auto}.wrap,.top{padding-left:14px;padding-right:14px}.grid2{grid-template-columns:1fr}}
+.nwgrid{display:grid;grid-template-columns:minmax(220px,.8fr) 1.5fr minmax(280px,1fr);gap:14px;align-items:start}
+@media (max-width:1100px){.nwgrid{grid-template-columns:minmax(0,1fr)}}
+.app>main,.nwgrid>*,.dgrid>*,.grid2>*{min-width:0}.f input,.f select,.f textarea{min-width:0;max-width:100%;box-sizing:border-box}@media (max-width:820px){.toast{bottom:92px}}.nwrow em{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nwrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:12px 14px;border-bottom:1px solid var(--line, #2a2f3a);cursor:pointer}.nwrow.on{background:rgba(90,140,255,.12)}.nwrow em{grid-column:1/-1;font-style:normal;font-size:12px;opacity:.6}
+.slide{padding:12px;border-radius:12px;background:rgba(127,127,127,.08);margin-bottom:10px}
+.pv-phone{padding:16px;display:grid;place-items:center;background:repeating-linear-gradient(45deg,rgba(127,127,127,.06) 0 10px,transparent 10px 20px);border-radius:12px}
+.pv-card{width:100%;max-width:340px;border-radius:20px;overflow:hidden;background:#161921;color:#eceef4;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.pv-media{aspect-ratio:16/9;background:linear-gradient(135deg,#2a3f9e,#6b46d8 55%,#c45bd1);display:grid;place-items:center}.pv-media img,.pv-media video{width:100%;height:100%;object-fit:cover}.pv-art{font-size:22px;font-weight:700;color:#fff}
+.pv-dots{display:flex;justify-content:center;gap:5px;padding-top:10px}.pv-dots i{width:6px;height:6px;border-radius:9px;background:#3a3f4c}.pv-dots i.on{width:18px;background:#6d9bff}
+.pv-body{padding:10px 18px 4px;text-align:center}.pv-body em{font-style:normal;font-size:11px;font-weight:700;color:#6d9bff;background:rgba(109,155,255,.16);padding:2px 9px;border-radius:999px}.pv-body b{display:block;font-size:17px;margin:8px 0 4px}.pv-body p{margin:0;font-size:13px;color:#a5acbd}.pv-body ul{list-style:none;text-align:left;margin:10px 0 0;padding:10px;border-radius:12px;background:#1e222c;font-size:12.5px;color:#a5acbd;display:grid;gap:5px}
+.pv-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 14px}.pv-rate{color:#f5b942;font-weight:600;font-size:13px;background:#1e222c;padding:7px 12px;border-radius:999px}.pv-btn,.pv-btn2{display:inline-block;padding:8px 14px;border-radius:10px;background:#2f63e8;color:#fff;font-weight:600;font-size:13px;margin-left:6px}.pv-btn2{background:#272c38}
+.pushbox{margin:12px 0;padding:12px 14px;border-radius:14px;background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.3)}
+.pushpv{display:flex;align-items:center;gap:10px;max-width:420px;margin:10px 0 4px;padding:10px 12px;border-radius:16px;background:#1f2330;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.pushpv i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#2f6bff;font-style:normal;font-weight:800}
+.pushpv div{flex:1;min-width:0;display:flex;flex-direction:column}.pushpv b{font-size:13.5px}.pushpv span{font-size:12.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pushpv em{font-size:11px;opacity:.6;font-style:normal}
+.dhead{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{padding:14px 16px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line)}.kpi em{display:block;font-style:normal;font-size:12px;color:var(--tx3);font-weight:600}.kpi b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px}.kpi span{font-size:12px;color:var(--tx2)}
+.kpi.pro{background:linear-gradient(135deg,#10164a,#2f3fb8);color:#fff;border:0}.kpi.pro em,.kpi.pro span{color:rgba(255,255,255,.78)}.kpi.pro b{color:#ffd23f}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.chart{width:100%;height:auto;display:block}.chart .ca{fill:color-mix(in srgb,var(--acc) 22%,transparent)}.chart .cn{fill:var(--acc)}.chart .cp{fill:#f2b400;stroke:var(--panel);stroke-width:2}.chart .cl{font-size:12px;fill:var(--tx3)}
+.clg{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:12px;color:var(--tx2)}.clg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.clg i.ca{background:color-mix(in srgb,var(--acc) 22%,transparent)}.clg i.cn{background:var(--acc)}.clg i.cp{background:#f2b400;border-radius:50%}
+.buy{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line)}.buy i{font-style:normal;font-size:20px}.buy div{flex:1;display:flex;flex-direction:column}.buy b{font-size:13.5px}.buy span,.buy em{font-size:12px;color:var(--tx3);font-style:normal}
+.vrow{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr auto auto;align-items:center;gap:10px;padding:9px 16px;border-top:1px solid var(--line);font-size:13px}.vrow span{color:var(--tx2);white-space:nowrap}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.dsec{margin:22px 0 10px;font-size:13px;color:var(--tx3)}.dconnect .in b{font-size:16px}.dconnect p{color:var(--tx2)}
+.reach{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--accbg);font-size:12.5px;line-height:1.6}.reach .est{font-weight:700;color:var(--acc)}
+.vchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.vchip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font-weight:600;font-size:12.5px;cursor:pointer}.vchip.on{background:var(--acc);border-color:var(--acc);color:#fff}.vchip em{font-style:normal;font-size:11px;opacity:.75}.vadd{width:130px!important;height:30px;border-radius:999px!important;border:1px dashed var(--line)!important;padding:0 12px!important}
+.b-test{background:#fff4d6;color:#a86a00}.b-sched{background:#e8f0ff;color:#2f5fd0}.b-end{background:#eee;color:#777}
+@media (prefers-color-scheme:dark){.b-test{background:#3a2c08;color:#ffc861}.b-sched{background:#17264a;color:#8fb0ff}.b-end{background:#24262c;color:#8a8f99}}
+@media (max-width:820px){nav.rail{position:fixed;left:0;right:0;bottom:0;z-index:8;justify-content:space-around;border-top:1px solid var(--line)!important;border-bottom:0!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))!important;box-shadow:0 -6px 20px rgba(0,0,0,.08)}.nv{flex-direction:column;gap:2px!important;height:auto!important;font-size:10.5px;padding:6px 4px!important;min-width:58px;justify-content:center}.nv svg{width:20px;height:20px}main{padding-bottom:84px}.top{flex-wrap:wrap;gap:8px;height:auto!important;padding-top:12px!important;padding-bottom:10px!important}#topActs{display:flex;gap:6px;overflow-x:auto;width:100%;order:5;scrollbar-width:none}#topActs .btn{flex:none}.kpi b{font-size:24px}.vrow{grid-template-columns:1fr 1.3fr auto}.vrow .btn{display:none}.dgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail">
+    <div class="brand"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7h20M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M2 7l4-5h12l4 5v3a2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4 0z"/></svg></i><div><b>WRITERR Console</b><em>Control centre</em></div></div>
+    <button class="nv on" data-go="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</button>
+    <button class="nv" data-go="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 4h16v12H5.2L4 17.2Z"/><path d="M8 8h8M8 12h5"/></svg><span>What’s new</span></button>
+    <button class="nv" data-go="packs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>Packs</button>
+    <button class="nv" data-go="requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Requests<span class="n" id="reqN" hidden></span></button>
+    <button class="nv" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
+    <div class="sp"></div>
+    <div class="conn"><i class="dot" id="cDot"></i><span id="cTx">Not connected</span></div>
+  </nav>
+  <main>
+    <div class="top"><h1 id="ttl">Dashboard</h1><span class="ch" id="chg"></span><span class="grow"></span><span id="topActs"></span><button class="btn p" id="bPub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Publish</button></div>
+    <div class="wrap" id="view"></div>
+  </main>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer"><div class="dh"><b id="dTitle">Pack</b><button class="btn sm d" id="dDel">Delete</button><button class="btn sm" id="dClose">Done</button></div><div class="db" id="dBody"></div></aside>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div class="toast" id="toast"></div>
+<script>
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const LS = { get: (k, d) => { try { const v = localStorage.getItem('wsc-' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('wsc-' + k, JSON.stringify(v)); } catch {} } };
+let packs = LS.get('packs', null), cfg = LS.get('cfg', { owner: 'epurpose132-ui', repo: 'writerr-privacy', branch: 'main', path: 'stationery/index.json', token: '' });
+let published = LS.get('published', null), lastPub = LS.get('lastPub', 0), localReq = LS.get('localReq', []), reqState = LS.get('reqState', {});
+let news = LS.get('news', []), newsPub = LS.get('newsPub', null), nCur = -1;
+let view = 'overview', filt = { q: '', type: 'all' }, reqF = 'open', issues = null, cur = -1;
+if (!packs) packs = [{ id: 'my-study-marks', type: 'stickers', name: 'Study marks', desc: 'Quick margin marks', items: ['TODO', 'KEY', 'Exam', 'Review', 'Revise', '⭐', '✅', '❗'] }];
+const save = () => { LS.set('packs', packs); updChg(); };
+const saveNews = () => { LS.set('news', news); updChg(); };
+if (!cfg.newsPath) cfg.newsPath = 'news.json';
+const newsJson = () => ({ items: news.filter(n => !n.draft).map(({ draft, _range, ...n }) => { if (n.test) n.testIds = (cfg.testIds || '').split(/[\s,]+/).filter(Boolean); else { delete n.test; delete n.testIds; } if (Array.isArray(n.versions) && !n.versions.length) delete n.versions; return n; }) });
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); };
+const siteUrl = () => `https://${cfg.owner}.github.io/${cfg.repo}/${cfg.path}`;
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'pack';
+const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
+const catalogue = () => ({ packs: packs.filter(p => !p.draft && p.items.length).map(({ draft, ...p }) => p) });
+const changes = () => (published == null ? packs.length : (JSON.stringify(catalogue()) === published ? 0 : 1)) + (JSON.stringify(newsJson()) === (newsPub || JSON.stringify({ items: [] })) ? 0 : 1);
+function updChg() { const n = changes(); $('#chg').textContent = n ? '● Changes not published' : ''; }
+/* same drawing rules as the app (sizes are for a 600-px-wide page) */
+function specGeom(sp, W, H) {
+  const thin = [], bold = [], acc = [], dots = [], L = (a, x1, y1, x2, y2) => a.push(x1, y1, x2, y2), box = (a, x, y, w, h) => { L(a, x, y, x + w, y); L(a, x + w, y, x + w, y + h); L(a, x + w, y + h, x, y + h); L(a, x, y + h, x, y); };
+  const k = W / 600, fx = v => (v <= 1 ? v * W : v * k), fy = v => (v <= 1 ? v * H : v * k), px = v => (+v || 0) * k;
+  sp = { ...sp, border: px(sp.border), header: px(sp.header), top: px(sp.top), ruled: px(sp.ruled), grid: px(sp.grid), dots: px(sp.dots) };
+  const b = sp.border, top = Math.max(sp.header, sp.top, b);
+  if (b) box(bold, b, b, W - 2 * b, H - 2 * b);
+  if (sp.header) L(bold, b, sp.header, W - b, sp.header);
+  if (sp.ruled > 2) for (let y = top + sp.ruled; y < H - Math.max(12, b); y += sp.ruled) L(thin, b, y, W - b, y);
+  if (sp.grid > 1.5) { const st = sp.grid; for (let n = 0, y = top; y <= H - b; y += st, n++) L(n % 5 ? thin : bold, b, y, W - b, y); for (let n = 0, x = b; x <= W - b; x += st, n++) L(n % 5 ? thin : bold, x, top, x, H - b); }
+  if (sp.dots > 2) { const st = sp.dots; for (let y = top + st; y < H - b; y += st) for (let x = b + st; x < W - b; x += st) dots.push(x, y); }
+  if (sp.margin) L(acc, fx(+sp.margin), top, fx(+sp.margin), H - b);
+  (sp.cols || []).forEach(c => L(bold, fx(c), top, fx(c), H - b));
+  (sp.rows || []).forEach(r => L(bold, b, fy(r), W - b, fy(r)));
+  (sp.boxes || []).forEach(([x, y, w, h]) => box(bold, fx(x), fy(y), fx(w), fy(h)));
+  return { thin, bold, acc, dots };
+}
+function svg(spec) {
+  const G = specGeom(spec || {}, 120, 168), d = A => Array.from({ length: A.length / 4 }, (_, i) => `M${A[i * 4].toFixed(1)} ${A[i * 4 + 1].toFixed(1)}L${A[i * 4 + 2].toFixed(1)} ${A[i * 4 + 3].toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 120 168"><rect width="120" height="168" fill="#fff"/><path d="${d(G.thin)}" stroke="#9db4d8" stroke-width=".8"/><path d="${d(G.bold)}" stroke="#5f7fb5" stroke-width="1.3"/><path d="${d(G.acc)}" stroke="#e5737a"/>${Array.from({ length: Math.min(500, G.dots.length / 2) }, (_, i) => `<circle cx="${G.dots[i * 2].toFixed(1)}" cy="${G.dots[i * 2 + 1].toFixed(1)}" r=".9" fill="#8aa0c4"/>`).join('')}</svg>`;
+}
+const loaded = new Set();
+function loadFonts(list) { list.filter(f => f && !loaded.has(f)).forEach(f => { loaded.add(f); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(f).replace(/%20/g, '+')}&display=swap`; document.head.appendChild(l); }); }
+/* ---------- requests ---------- */
+const reqOf = i => ({ key: 'gh' + i.number, src: 'GitHub', num: i.number, title: i.title.replace(/^\[Request\]\s*/i, ''), body: (i.body || '').replace(/\n*Sent from WRITERR\s*$/, ''), at: Date.parse(i.created_at), user: i.user && i.user.login, url: i.html_url, closed: i.state === 'closed', labels: (i.labels || []).map(l => l.name) });
+const reqStatus = r => reqState[r.key] || (r.closed || (r.labels || []).includes('done') ? 'done' : (r.labels || []).includes('planned') ? 'planned' : 'open');
+const allReq = () => [...(issues || []).map(reqOf), ...localReq];
+async function loadIssues() {
+  try { const H = cfg.token ? { Authorization: 'Bearer ' + cfg.token } : {}; const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/issues?state=all&per_page=100`, { headers: H }); if (!r.ok) throw 0; const j = await r.json(); issues = j.filter(i => !i.pull_request && /^\[Request\]/i.test(i.title)); }
+  catch { issues = issues || []; }
+  const n = allReq().filter(r => reqStatus(r) === 'open').length; const b = $('#reqN'); b.hidden = !n; b.textContent = n; if (view === 'requests' || view === 'overview') render();
+}
+async function ghIssue(num, patch, labels) {
+  if (!cfg.token) { toast('Add your token in Settings to change GitHub requests'); return false; }
+  const H = { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' }, base = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/issues/${num}`;
+  try { if (labels) await fetch(base + '/labels', { method: 'PUT', headers: H, body: JSON.stringify({ labels }) }); if (patch) { const r = await fetch(base, { method: 'PATCH', headers: H, body: JSON.stringify(patch) }); if (!r.ok) throw 0; } return true; } catch { toast('GitHub did not accept the change'); return false; }
+}
+async function setReq(key, st) {
+  const r = allReq().find(x => x.key === key); if (!r) return;
+  if (r.src === 'GitHub') { const ok = await ghIssue(r.num, { state: st === 'done' ? 'closed' : 'open' }, st === 'open' ? [] : [st]); if (!ok) return; const i = issues.find(x => x.number === r.num); if (i) { i.state = st === 'done' ? 'closed' : 'open'; i.labels = st === 'open' ? [] : [{ name: st }]; } delete reqState[key]; }
+  else reqState[key] = st;
+  LS.set('reqState', reqState); toast(st === 'done' ? 'Marked done' : st === 'planned' ? 'Marked planned' : 'Reopened'); loadIssues(); render();
+}
+/* ---------- views ---------- */
+const T = { overview: 'Dashboard', news: 'What’s new pop-ups', packs: 'Store packs', requests: 'Requests', settings: 'Settings' };
+/* ---------- WRITERR Console: app numbers, purchase alerts, targeting helpers ---------- */
+const DEF_STATS = 'https://writerr-ai.rajatyadav6387.workers.dev';
+let ST = LS.get('stats', null), stErr = '', stBusy = false, lastBuy = LS.get('lastBuy', null), ntfyES = null;
+const statsBase = () => (cfg.statsUrl || DEF_STATS).replace(/\/+$/, '');
+const fmt = n => (+n || 0).toLocaleString();
+const pct = (a, b) => b ? Math.max(2, Math.round(a / b * 100)) : 0;
+const vnum = v => { const a = String(v || '').split('.'); return (+a[0] || 0) * 1e6 + (+a[1] || 0) * 1e3 + (+a[2] || 0); };
+const flag = c => /^[A-Za-z]{2}$/.test(c || '') ? c.toUpperCase().replace(/./g, x => String.fromCodePoint(127397 + x.charCodeAt(0))) : '🌐';
+const cname = c => { try { return c ? new Intl.DisplayNames(['en'], { type: 'region' }).of(c.toUpperCase()) : 'Unknown'; } catch { return c || 'Unknown'; } };
+const dtv = (v, suf) => v ? (String(v).length === 10 ? v + suf : String(v).slice(0, 16)) : '';
+const fdt = v => { try { return new Date(dtv(v, 'T00:00')).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return v; } };
+const vMode = n => Array.isArray(n.versions) ? 'exact' : (n.minVersion || n.maxVersion || n._range) ? 'range' : 'all';
+const verOk = (n, v) => { const m = vMode(n); if (m === 'exact') return (n.versions || []).includes(v); if (m === 'range') return (!n.minVersion || vnum(v) >= vnum(n.minVersion)) && (!n.maxVersion || vnum(v) <= vnum(n.maxVersion)); return true; };
+const verList = n => [...new Set([...(ST && ST.versions ? ST.versions.map(x => x.v).filter(Boolean) : []), '2.0', ...(n.versions || [])])].sort((a, b) => vnum(b) - vnum(a));
+const verCount = v => ST && ST.versions ? ((ST.versions.find(x => x.v === v) || {}).n || 0) : null;
+function stateBadge(x) {
+  if (x.draft) return '<span class="badge">Draft</span>'; if (x.test) return '<span class="badge b-test">Test</span>';
+  const now = Date.now(), st = x.start && Date.parse(dtv(x.start, 'T00:00')), en = x.end && Date.parse(dtv(x.end, 'T23:59'));
+  return st && st > now ? '<span class="badge b-sched">Scheduled</span>' : en && en < now ? '<span class="badge b-end">Ended</span>' : '<span class="badge b-done">Live</span>';
+}
+function reachHTML(n) {
+  const who = { all: 'Everyone', free: 'Free users', pro: 'Pro users' }[n.audience || 'all'], m = vMode(n);
+  const vt = m === 'exact' ? ((n.versions || []).length ? 'versions ' + n.versions.join(', ') : 'no version picked yet') : m === 'range' ? `versions ${n.minVersion || 'any'} to ${n.maxVersion || 'newest'}` : 'all versions';
+  const when = n.start || n.end ? `${n.start ? 'from ' + fdt(n.start) : 'from now'}${n.end ? ' until ' + fdt(n.end) : ''}` : 'as soon as it is published';
+  const how = [n.popup !== false && 'pop-up on Home', n.push && 'phone notification'].filter(Boolean).join(' + ') || 'nothing yet';
+  let est = '';
+  if (n.test) { const k = (cfg.testIds || '').split(/[\s,]+/).filter(Boolean).length; est = k ? `Only your ${k} test device${k > 1 ? 's' : ''}` : 'Add your device code in Settings → Test devices'; }
+  else if (ST && ST.versions) { let t = 0; for (const x of ST.versions) if (verOk(n, x.v)) t += n.audience === 'pro' ? +x.p || 0 : n.audience === 'free' ? x.n - (+x.p || 0) : x.n; est = `About ${fmt(t)} ${t === 1 ? 'person' : 'people'} today`; }
+  return `<b>Who gets it:</b> ${who} · ${vt} · ${when} · ${how}${est ? `<br><span class="est">${est}</span>` : ''}`;
+}
+function last30(rows) { const out = []; for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10), g = k => ((rows || []).find(r => r.day === d && r.k === k) || {}).n || 0; out.push({ d, a: g('active'), nw: g('new'), p: g('pro'), ai: g('ai') }); } return out; }
+function chart(D) {
+  const W = 600, H = 150, mx = Math.max(1, ...D.map(x => Math.max(x.a, x.nw))), bw = W / D.length;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H + 20}">${D.map((x, i) => { const ha = x.a / mx * H, hn = x.nw / mx * H; return `<g><title>${x.d}: ${x.a} active, ${x.nw} new, ${x.p} Pro, ${x.ai} AI answers</title><rect x="${i * bw + 2}" y="${H - ha}" width="${bw - 4}" height="${Math.max(ha, 1)}" rx="3" class="ca"/><rect x="${i * bw + 2}" y="${H - hn}" width="${bw - 4}" height="${hn}" rx="3" class="cn"/>${x.p ? `<circle cx="${i * bw + bw / 2}" cy="${Math.max(6, H - ha - 9)}" r="5" class="cp"/>` : ''}</g>`; }).join('')}<text x="2" y="${H + 16}" class="cl">${D[0].d.slice(5)}</text><text x="${W - 2}" y="${H + 16}" text-anchor="end" class="cl">today</text></svg>
+    <div class="clg"><span><i class="ca"></i>Active people</span><span><i class="cn"></i>New people</span><span><i class="cp"></i>Pro purchase</span></div>`;
+}
+function dashHTML() {
+  if (!cfg.adminKey) return `<div class="box dconnect"><div class="in"><b>See your app numbers here</b><p>People using WRITERR, active people, Pro buyers, versions, countries and live alerts when someone buys Pro. Set up counting once in Cloudflare, then add your admin key in Settings.</p><button class="btn p" data-go="settings">Open Settings</button></div></div>`;
+  if (!ST) return `<div class="box"><div class="in">${stErr ? 'Could not load the numbers: ' + esc(stErr) : 'Loading your numbers…'} <button class="btn sm" data-a="srefresh">Try again</button></div></div>`;
+  const d = ST, td = new Date().toISOString().slice(0, 10), dv = k => ((d.days || []).find(x => x.day === td && x.k === k) || {}).n || 0, conv = d.users ? d.pro / d.users * 100 : 0;
+  const kpi = (l, v, sub, c = '') => `<div class="kpi ${c}"><em>${l}</em><b>${v}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
+  return `<div class="dhead"><span class="note" style="margin:0">Updated ${ago(d.now)}${stErr ? ' · <span style="color:var(--red)">could not refresh</span>' : ''}${d.notify ? ' · phone alerts on' : ''}</span><span class="grow"></span><button class="btn sm" data-a="srefresh">Refresh</button><button class="btn sm" data-a="play">Google Play Console ↗</button></div>
+    <div class="kpis">${kpi('People using WRITERR', fmt(d.users), `+${fmt(dv('new'))} new today`)}${kpi('Active today', fmt(d.active1), `${fmt(d.active7)} this week · ${fmt(d.active30)} this month`)}${kpi('Pro buyers', fmt(d.pro), `${conv.toFixed(1)}% of people`, 'pro')}${kpi('Pro purchases', fmt(d.purchases), `+${fmt(dv('pro'))} today`, 'pro')}${kpi('Pro from promo code', fmt(d.promo), 'trial users')}${kpi('AI answers today', fmt(dv('ai')), 'WRITERR AI')}</div>
+    <div class="dgrid"><div class="box"><h3>Last 30 days</h3><div class="in">${chart(last30(d.days))}</div></div>
+      <div class="box"><h3>Newest Pro purchases</h3>${(d.recent || []).filter(e => e.kind === 'pro').slice(0, 8).map(e => `<div class="buy"><i>💰</i><div><b>${flag(e.country)} ${esc(cname(e.country))}</b><span>app ${esc(e.v || '?')}</span></div><em>${ago(e.t)}</em></div>`).join('') || '<div class="empty">No purchases yet. They show up here the moment they happen.</div>'}</div>
+      <div class="box"><h3>App versions</h3>${(d.versions || []).map(x => `<div class="vrow"><b>${esc(x.v || '?')}</b><div class="bar"><i style="width:${pct(x.n, d.users)}%"></i></div><span>${fmt(x.n)} · ${fmt(x.p)} Pro</span><button class="btn sm" data-a="msgver" data-v="${esc(x.v)}">Message</button></div>`).join('') || '<div class="empty">No data yet</div>'}</div>
+      <div class="box"><h3>Countries</h3>${(d.countries || []).map(x => `<div class="vrow"><b>${flag(x.c)} ${esc(cname(x.c))}</b><div class="bar"><i style="width:${pct(x.n, d.users)}%"></i></div><span>${fmt(x.n)}</span></div>`).join('') || '<div class="empty">No data yet</div>'}</div></div>
+    <p class="note">These numbers come from WRITERR itself: people who opened version 2.0 or newer with the internet on (anyone can turn this off in WRITERR Settings → Privacy). Total downloads, ratings and earnings are in Google Play Console.</p>`;
+}
+async function alertNow(title, body) {
+  try { if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return; const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) reg.showNotification(title, { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'wr-' + Date.now() }); else new Notification(title, { body, icon: 'icon-192.png' }); } catch {}
+}
+function chime() { try { const A = new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime; [988, 1319, 1568].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + i * 0.12); g.gain.linearRampToValueAtTime(0.15, t + i * 0.12 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.12 + 0.5); o.connect(g).connect(A.destination); o.start(t + i * 0.12); o.stop(t + i * 0.12 + 0.55); }); } catch {} }
+async function loadStats(force) {
+  if (!cfg.adminKey) { stErr = ''; return; } if (stBusy) return; stBusy = true;
+  try {
+    const r = await fetch(statsBase() + '/stats?k=' + encodeURIComponent(cfg.adminKey), { cache: 'no-store' }); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || 'error ' + r.status);
+    ST = j; stErr = ''; LS.set('stats', j);
+    if (lastBuy != null && j.purchases > lastBuy) { const k = j.purchases - lastBuy, msg = k > 1 ? `${k} new Pro purchases!` : 'Someone just bought WRITERR Pro!'; toast('🎉 ' + msg); alertNow('💰 WRITERR Pro', `${msg} Total: ${j.purchases}`); chime(); }
+    lastBuy = j.purchases; LS.set('lastBuy', lastBuy); if (force) toast('Numbers updated');
+  } catch (e) { stErr = String(e.message || e); if (force) toast('Stats: ' + stErr); }
+  stBusy = false; if (view === 'overview') render();
+}
+function liveAlerts() { // instant refresh when the server sends a purchase alert to your ntfy topic
+  try { if (ntfyES) ntfyES.close(); ntfyES = null; if (!cfg.ntfy || typeof EventSource === 'undefined') return; ntfyES = new EventSource('https://ntfy.sh/' + encodeURIComponent(cfg.ntfy) + '/sse'); ntfyES.onmessage = e => { try { if (JSON.parse(e.data).event === 'message') loadStats(); } catch {} }; } catch {}
+}
+async function syncNews() { // bring in pop-ups that are already live (so your laptop and phone show the same list)
+  try {
+    const raw = cfg.token ? await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.newsPath || 'news.json'}?ref=${encodeURIComponent(cfg.branch)}`, { headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github.raw' }, cache: 'no-store' }) : await fetch(`https://${cfg.owner}.github.io/${cfg.repo}/${cfg.newsPath || 'news.json'}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!raw.ok) return; const j = await raw.json(), list = Array.isArray(j) ? j : (j.items || []); let added = 0;
+    list.forEach(x => { if (x && x.id && !news.some(n => n.id === x.id)) { const c = { ...x, draft: false }; delete c.testIds; news.push(c); added++; } });
+    if (added) { if (!newsPub) { newsPub = JSON.stringify(newsJson()); LS.set('newsPub', newsPub); } saveNews(); if (view === 'news' || view === 'overview') render(); }
+  } catch {}
+}
+setInterval(() => { if (!document.hidden) loadStats(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadStats(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+setTimeout(() => { loadStats(); liveAlerts(); syncNews(); }, 300);
+
+function render() {
+  $('#ttl').textContent = T[view]; document.querySelectorAll('.nv').forEach(b => b.classList.toggle('on', b.dataset.go === view)); updChg();
+  $('#topActs').innerHTML = view === 'news' ? `<button class="btn" data-a="qwhat">+ What’s new 2.0</button> <button class="btn" data-a="qupdate">+ Update alert</button> <button class="btn" data-a="qrate">+ Rating request</button> <button class="btn" data-a="newnews">+ New pop-up</button> <button class="btn" data-a="pubnews">Publish pop-ups</button>` : view === 'packs' ? `<button class="btn" data-a="import">Open file</button> <button class="btn" data-a="download">Download JSON</button> <button class="btn" data-a="newmenu">+ New pack</button>` : view === 'requests' ? `<button class="btn" data-a="addreq">+ Add email request</button> <button class="btn" data-a="refresh">Refresh</button>` : '';
+  const v = $('#view');
+  if (view === 'overview') {
+    const live = packs.filter(p => !p.draft), cnt = t => live.filter(p => p.type === t).reduce((a, p) => a + p.items.length, 0), open = allReq().filter(r => reqStatus(r) === 'open');
+    v.innerHTML = dashHTML() + `<h4 class="dsec">Content</h4><div class="cards"><div class="stat"><em>Live pop-ups</em><b>${news.filter(n => !n.draft).length}</b></div><div class="stat"><em>Live packs</em><b>${live.length}</b></div><div class="stat"><em>Templates</em><b>${cnt('templates')}</b></div><div class="stat"><em>Stickers</em><b>${cnt('stickers')}</b></div><div class="stat"><em>Fonts</em><b>${cnt('fonts')}</b></div><div class="stat"><em>Open requests</em><b>${issues == null ? '…' : open.length}</b></div></div>
+      <div class="box"><h3>Status</h3><div class="in"><p style="margin:0 0 6px">Last published: <b>${lastPub ? ago(lastPub) : 'never'}</b> · ${changes() ? '<span style="color:var(--amber)">You have changes that are not live yet.</span>' : 'Everything is live.'}</p><p class="note" style="margin:0">Catalogue address used by the app: <code>${esc(siteUrl())}</code></p></div></div>
+      <div class="box"><h3>Newest requests<span class="grow"></span><button class="btn sm" data-go="requests">See all</button></h3>${open.slice(0, 4).map(reqHTML).join('') || '<div class="empty">No open requests.</div>'}</div>`;
+  }
+  if (view === 'news') {
+    const n = news[nCur];
+    v.innerHTML = `<div class="nwgrid"><div class="box"><h3>Pop-ups<span class="grow"></span><span class="note" style="margin:0">Shown once per person on Home</span></h3>${news.map((x, i) => `<div class="nwrow ${i === nCur ? 'on' : ''}" data-nsel="${i}"><b>${esc(x.title || 'Untitled')}</b>${stateBadge(x)}<em>${esc(x.id)} · ${x.audience || 'all'} · ${(x.slides || []).length} slides</em></div>`).join('') || '<div class="empty">No pop-ups yet. Tap “New pop-up”.</div>'}</div>
+      ${n ? `<div class="box"><h3>Edit pop-up<span class="grow"></span><button class="btn sm" data-a="dupnews">Duplicate</button> <button class="btn sm d" data-a="delnews">Delete</button></h3><div class="in">
+        <div class="grid2"><label class="f">Title<input data-nf="title" value="${esc(n.title || '')}"></label><label class="f">Small label above the title<input data-nf="kicker" value="${esc(n.kicker || "What's new")}"></label>
+        <label class="f">Who sees it<select data-nf="audience">${[['all', 'Everyone'], ['free', 'Free users'], ['pro', 'Pro users']].map(([k, l]) => `<option value="${k}" ${(n.audience || 'all') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="f">Status<select data-nf="status"><option value="draft" ${n.draft ? 'selected' : ''}>Draft (hidden)</option><option value="test" ${!n.draft && n.test ? 'selected' : ''}>Test on my devices only</option><option value="live" ${!n.draft && !n.test ? 'selected' : ''}>Live for users</option></select></label>
+        <label class="f">Which app versions<select data-nf="vmode">${[['all', 'All versions'], ['range', 'From … up to …'], ['exact', 'Only these versions']].map(([k, l]) => `<option value="${k}" ${vMode(n) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        ${vMode(n) === 'range' ? `<div class="grid2" style="gap:8px"><label class="f">From version<input data-nf="minVersion" value="${esc(n.minVersion || '')}" placeholder="e.g. 2.0"></label><label class="f">Up to version<input data-nf="maxVersion" value="${esc(n.maxVersion || '')}" placeholder="e.g. 2.3"></label></div>` : vMode(n) === 'exact' ? `<div class="f"><span>Versions (tap to pick)</span><div class="vchips">${verList(n).map(v => `<button class="vchip ${(n.versions || []).includes(v) ? 'on' : ''}" data-ver="${esc(v)}">${esc(v)}${verCount(v) != null ? `<em>${verCount(v)}</em>` : ''}</button>`).join('')}<input class="vadd" data-nf="vadd" placeholder="+ add e.g. 2.1"></div></div>` : '<span></span>'}
+        <label class="f">Start showing (optional)<input type="datetime-local" data-nf="start" value="${esc(dtv(n.start, 'T00:00'))}"></label><label class="f">Stop showing (optional)<input type="datetime-local" data-nf="end" value="${esc(dtv(n.end, 'T23:59'))}"></label>
+        <label class="f">Button text (optional)<input data-nf="ctaLabel" value="${esc((n.cta || {}).label || '')}" placeholder="e.g. Watch the tutorial"></label><label class="f">Button link<input data-nf="ctaUrl" value="${esc((n.cta || {}).url || '')}" placeholder="https://…"></label></div>
+        <div class="reach">${reachHTML(n)}</div>
+        <label class="f"><span><input type="checkbox" data-nf="rate" ${n.rate !== false ? 'checked' : ''}> Show the “Rate on Google Play” button</span></label>
+        <div class="pushbox"><label class="f"><span><input type="checkbox" data-nf="pushOn" ${n.push ? 'checked' : ''}> <b>Also send a phone notification</b> — reaches people even when WRITERR is closed</span></label>
+        ${n.push ? `<div class="grid2"><label class="f">Notification title<input data-nf="pushTitle" value="${esc(n.push.title || '')}" placeholder="${esc(n.title || 'WRITERR')}"></label><label class="f">When tapped<select data-nf="pushAction">${[['open', 'Open WRITERR'], ['update', 'Update on Google Play'], ['rate', 'Rate on Google Play'], ['link', 'Open the button link']].map(([k, l]) => `<option value="${k}" ${(n.push.action || 'open') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+        <label class="f">Notification text<input data-nf="pushText" value="${esc(n.push.text || '')}" placeholder="One short sentence"></label>
+        <label class="f"><span><input type="checkbox" data-nf="popup" ${n.popup !== false ? 'checked' : ''}> Also show the pop-up on Home</span></label>
+        <div class="pushpv"><i>W</i><div><b>${esc(n.push.title || n.title || 'WRITERR')}</b><span>${esc(n.push.text || 'Your message')}</span></div><em>now</em></div>
+        <p class="note">Phones check for new messages about every 6 hours (only with internet). Each person gets each notification once. Audience, versions and dates above apply too.</p>` : ''}</div>
+        <label class="f">What’s new list (one line each)<textarea data-nf="notes" rows="4">${esc((n.notes || []).join('\n'))}</textarea></label>
+        <h4 style="margin:16px 0 8px">Slides <span class="note">(swipe in the app)</span></h4>
+        ${(n.slides || []).map((sl, k) => `<div class="slide"><div class="grid2"><label class="f">Media<select data-sf="type" data-k="${k}">${[['art', 'Built-in picture'], ['youtube', 'YouTube video'], ['video', 'Video file (mp4 link)'], ['image', 'Image link']].map(([a, l]) => `<option value="${a}" ${((sl.media || {}).type || 'art') === a ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          ${((sl.media || {}).type || 'art') === 'art' ? `<label class="f">Picture<select data-sf="art" data-k="${k}">${['ai', 'store', 'scan', 'search', 'theme'].map(a => `<option ${sl.art === a ? 'selected' : ''}>${a}</option>`).join('')}</select></label>` : `<label class="f">Link<input data-sf="src" data-k="${k}" value="${esc((sl.media || {}).src || '')}" placeholder="${((sl.media || {}).type) === 'youtube' ? 'https://youtu.be/…' : 'https://…'}"></label>`}
+          <label class="f">Slide title<input data-sf="title" data-k="${k}" value="${esc(sl.title || '')}"></label><label class="f">Slide text<input data-sf="text" data-k="${k}" value="${esc(sl.text || '')}"></label></div>
+          <div style="display:flex;gap:6px"><button class="btn sm" data-sup="${k}">↑ Move up</button><button class="btn sm d" data-srm="${k}">Remove slide</button></div></div>`).join('')}
+        <button class="btn" data-a="addslide">+ Add slide</button></div></div>
+      <div class="box nwprev"><h3>Preview<span class="grow"></span><span class="note" style="margin:0">How it looks in the app</span></h3><div class="pv-phone">${newsPreview(n)}</div></div>` : ''}</div>`;
+  }
+  if (view === 'packs') {
+    const list = packs.map((p, i) => [p, i]).filter(([p]) => (filt.type === 'all' || p.type === filt.type) && (!filt.q || (p.name + ' ' + p.id + ' ' + (p.desc || '')).toLowerCase().includes(filt.q)));
+    v.innerHTML = `<div class="toolbar"><input class="search" id="q" placeholder="Search packs" value="${esc(filt.q)}"><div class="seg">${[['all', 'All'], ['templates', 'Templates'], ['stickers', 'Stickers'], ['fonts', 'Fonts'], ['palettes', 'Palettes']].map(([k, l]) => `<button data-ft="${k}" class="${filt.type === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="box"><table><thead><tr><th>Pack</th><th>Type</th><th>Items</th><th>Status</th><th></th></tr></thead><tbody>${list.map(([p, i]) => `<tr data-open="${i}"><td><b>${esc(p.name)}</b><div class="note" style="margin:2px 0 0">${esc(p.id)}${p.desc ? ' · ' + esc(p.desc) : ''}</div></td><td><span class="badge b-${p.type}">${p.type}</span></td><td>${p.items.length}</td><td><span class="badge ${p.draft ? 'b-draft' : 'b-open'}">${p.draft ? 'Draft' : 'Live'}</span></td><td style="text-align:right"><button class="btn sm" data-dup="${i}">Duplicate</button></td></tr>`).join('') || `<tr><td colspan="5"><div class="empty">No packs match.</div></td></tr>`}</tbody></table></div>`;
+  }
+  if (view === 'requests') {
+    const all = allReq().filter(r => reqStatus(r) === reqF).sort((a, b) => b.at - a.at);
+    v.innerHTML = `<div class="toolbar"><div class="seg">${[['open', 'Open'], ['planned', 'Planned'], ['done', 'Done']].map(([k, l]) => `<button data-rf="${k}" class="${reqF === k ? 'on' : ''}">${l} (${allReq().filter(r => reqStatus(r) === k).length})</button>`).join('')}</div><span class="note" style="margin:0">GitHub requests load automatically. Add email requests by hand to keep everything in one list.</span></div>
+      <div class="box">${issues == null ? '<div class="empty">Loading…</div>' : all.map(reqHTML).join('') || '<div class="empty">Nothing here.</div>'}</div>`;
+  }
+  if (view === 'settings') {
+    v.innerHTML = `<div class="box"><h3>GitHub connection</h3><div class="in"><div class="grid2"><label class="f">Owner<input data-c="owner" value="${esc(cfg.owner)}"></label><label class="f">Repository<input data-c="repo" value="${esc(cfg.repo)}"></label><label class="f">Branch<input data-c="branch" value="${esc(cfg.branch)}"></label><label class="f">Catalogue file<input data-c="path" value="${esc(cfg.path)}"></label></div>
+      <label class="f">What’s new file (in the repository)<input data-c="newsPath" value="${esc(cfg.newsPath || 'news.json')}"></label>
+      <label class="f">Access token<input data-c="token" type="password" autocomplete="off" value="${esc(cfg.token)}" placeholder="github_pat_…"></label>
+      <p class="note">Make a fine-grained token on GitHub: Settings → Developer settings → Fine-grained tokens. Repository access: only <b>${esc(cfg.repo)}</b>. Permissions: Contents and Issues → Read and write. The token is stored only in this browser.</p>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-a="test">Test connection</button><button class="btn" data-a="loadsite">Load live catalogue</button></div></div></div>
+      <div class="box"><h3>App numbers &amp; alerts</h3><div class="in">
+        <label class="f">Stats server (your WRITERR AI worker)<input data-c="statsUrl" value="${esc(cfg.statsUrl || DEF_STATS)}"></label>
+        <label class="f">Admin key (the ADMIN_KEY secret you made in Cloudflare)<input data-c="adminKey" type="password" autocomplete="off" value="${esc(cfg.adminKey || '')}" placeholder="only you know this"></label>
+        <label class="f">Purchase alert topic (the NTFY_TOPIC secret, for the ntfy app)<input data-c="ntfy" value="${esc(cfg.ntfy || '')}" placeholder="e.g. writerr-pro-7f3k92xq"></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" data-a="stats">Test stats</button><button class="btn" data-a="alerts">${typeof Notification !== 'undefined' && Notification.permission === 'granted' ? 'Alerts on this device: ON' : 'Turn on alerts on this device'}</button><button class="btn" data-a="ntest">Send a test phone alert</button></div>
+        <p class="note">Alerts on this device work while WRITERR Console is open. For alerts when it is closed, install the free <b>ntfy</b> app on your phone and subscribe to your topic.</p></div></div>
+      <div class="box"><h3>Test devices</h3><div class="in"><label class="f">My device codes (WRITERR → Settings → Privacy → Device code). Separate with commas.<input data-c="testIds" value="${esc(cfg.testIds || '')}" placeholder="e.g. 3f9c2a7b1d4e5f60a1b2"></label><p class="note">Pop-ups with Status “Test on my devices only” reach only these devices. Check them on your phone, then switch to Live.</p></div></div>
+      <div class="box"><h3>Backup</h3><div class="in" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="download">Download catalogue</button><button class="btn" data-a="import">Restore from file</button><button class="btn d" data-a="reset">Clear this browser</button></div></div>`;
+  }
+}
+function reqHTML(r) {
+  const st = reqStatus(r), type = (r.body.match(/^Type:\s*(.+)$/m) || [])[1] || 'Request';
+  return `<div class="req"><div class="m"><b>${esc(r.title)}</b><p>${esc(r.body.replace(/^Type:.*\n|^Name:.*\n/gm, '').trim())}</p><div class="meta"><span class="badge b-${st}">${st}</span><span class="badge">${esc(type)}</span><span>${r.src}${r.user ? ' · ' + esc(r.user) : ''}</span><span>${ago(r.at)}</span></div></div>
+    <div class="acts">${st !== 'planned' && st !== 'done' ? `<button class="btn sm" data-rs="${r.key}" data-v="planned">Plan</button>` : ''}${st !== 'done' ? `<button class="btn sm" data-rs="${r.key}" data-v="done">Done</button>` : `<button class="btn sm" data-rs="${r.key}" data-v="open">Reopen</button>`}<button class="btn sm" data-mk="${r.key}">Make pack</button>${r.url ? `<a class="btn sm" href="${esc(r.url)}" target="_blank" rel="noopener">Reply</a>` : ''}</div></div>`;
+}
+/* ---------- What's new pop-ups ---------- */
+const ART_PV = { ai: '✨ WRITERR AI', store: '🛍️ Store', scan: '📷 Scanner', search: '🔍 Search', theme: '🎨 Themes' };
+function newsPreview(n) {
+  const sl = (n.slides || [])[0] || {}, m = sl.media || {};
+  const yt = m.type === 'youtube' ? ((String(m.src || '').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{6,})/) || [])[1] || '') : '';
+  const media = m.type === 'youtube' && yt ? `<img src="https://i.ytimg.com/vi/${esc(yt)}/hqdefault.jpg" alt="">` : m.type === 'image' && m.src ? `<img src="${esc(m.src)}" alt="">` : m.type === 'video' && m.src ? `<video src="${esc(m.src)}" muted autoplay loop playsinline></video>` : `<div class="pv-art">${ART_PV[sl.art] || ART_PV.ai}</div>`;
+  return `<div class="pv-card"><div class="pv-media">${media}</div><div class="pv-dots">${(n.slides || [{}]).map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div><div class="pv-body"><em>${esc(n.kicker || "What's new")}</em><b>${esc(sl.title || n.title || 'Title')}</b><p>${esc(sl.text || '')}</p>${(n.notes || []).length ? `<ul>${n.notes.map(x => `<li>✓ ${esc(x)}</li>`).join('')}</ul>` : ''}</div><div class="pv-foot">${n.rate !== false ? '<span class="pv-rate">★ Rate</span>' : '<span></span>'}<span>${n.cta && n.cta.label ? `<span class="pv-btn2">${esc(n.cta.label)}</span>` : ''}<span class="pv-btn">${(n.slides || []).length > 1 ? 'Next' : 'Got it'}</span></span></div></div>`;
+}
+function newNews() { const id = 'n-' + new Date().toISOString().slice(0, 10) + '-' + Date.now().toString(36).slice(-4); news.unshift({ id, title: 'What’s new', kicker: "What's new", draft: true, rate: true, audience: 'all', slides: [{ art: 'ai', title: 'New feature', text: 'Tell people what it does in one sentence.' }], notes: [] }); nCur = 0; saveNews(); view = 'news'; render(); }
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-nsel],[data-sup],[data-srm],[data-ver],[data-a]'); if (!t) return; const n = news[nCur];
+  if (t.dataset.nsel != null) { nCur = +t.dataset.nsel; render(); return; }
+  if (t.dataset.ver != null && n) { const v = t.dataset.ver, l = new Set(n.versions || []); l.has(v) ? l.delete(v) : l.add(v); n.versions = [...l]; saveNews(); render(); return; }
+  if (t.dataset.sup != null && n) { const k = +t.dataset.sup; if (k > 0) { [n.slides[k - 1], n.slides[k]] = [n.slides[k], n.slides[k - 1]]; saveNews(); render(); } return; }
+  if (t.dataset.srm != null && n) { n.slides.splice(+t.dataset.srm, 1); saveNews(); render(); return; }
+  const a = t.dataset.a;
+  if (a === 'newnews') newNews();
+  if (a === 'stats' || a === 'srefresh') { loadStats(true); if (a === 'stats') { view = 'overview'; render(); } }
+  if (a === 'alerts') { if (typeof Notification === 'undefined') toast('This browser cannot show alerts'); else Notification.requestPermission().then(p => { toast(p === 'granted' ? 'Alerts are on for this device' : 'Alerts were not allowed'); render(); }); }
+  if (a === 'ntest') { if (!cfg.adminKey) { toast('Add the admin key first'); return; } fetch(statsBase() + '/notify-test?k=' + encodeURIComponent(cfg.adminKey)).then(r => r.json()).then(j => toast(j.ok ? 'Test alert sent — check the ntfy app' : j.topic === false ? 'Add the NTFY_TOPIC secret in Cloudflare first' : (j.error || 'Could not send'))).catch(() => toast('Could not reach the stats server')); }
+  if (a === 'play') window.open('https://play.google.com/console', '_blank');
+  if (a === 'msgver') { const v = t.dataset.v; newNews(); const m = news[nCur]; if (m) { m.versions = [v]; m.title = 'Message for ' + v; saveNews(); } view = 'news'; render(); }
+  if (a === 'qwhat') { const id = 'whats-new-2-0-' + Date.now().toString(36).slice(-4);
+    news.unshift({ id, title: 'WRITERR 2.0 is here', kicker: 'New version', draft: true, audience: 'all', versions: ['2.0'], rate: false, slides: [{ art: 'ai', title: 'WRITERR AI', text: 'Summaries, notes, quizzes, flash cards and mind maps from your notes, PDFs, Word, PowerPoint and Excel files.' }, { art: 'store', title: 'Cute planners', text: 'Kitty, bunny, bear and friends: daily, weekly and monthly planners, trackers and a journal in the Store.' }, { art: 'scan', title: 'Reminders & scanning', text: 'Reminders with date, time and repeat, daily tasks, and scans that go straight into your notes.' }, { art: 'search', title: 'Glowing search', text: 'Every match glows yellow. Jump between them from the bar at the bottom.' }], notes: ['Quiz with a timer and question papers copied exactly', 'Swipe flashcards and see your progress', 'Typed notes: page styles, a PDF page strip, find, AI and a browser', 'Handwriting to text with a live preview'] });
+    nCur = 0; saveNews(); render(); toast('Check it in the preview, set Status to Live, then Publish pop-ups'); }
+  if (a === 'qupdate' || a === 'qrate') { const id = 'p-' + new Date().toISOString().slice(0, 10) + '-' + Date.now().toString(36).slice(-4), up = a === 'qupdate';
+    news.unshift({ id, title: up ? 'Update available' : 'Enjoying WRITERR?', kicker: up ? 'Update' : 'Rate us', draft: true, audience: 'all', popup: false, rate: !up, slides: [], notes: [], push: up ? { title: 'A new WRITERR update is ready', text: 'New features and fixes are waiting. Tap to update.', action: 'update' } : { title: 'Enjoying WRITERR?', text: 'A quick rating on Google Play helps a lot. Thank you!', action: 'rate' } });
+    nCur = 0; saveNews(); render(); toast('Check the text, set Status to Live, then Publish'); }
+  if (a === 'addslide' && n) { n.slides = n.slides || []; n.slides.push({ art: 'store', title: '', text: '' }); saveNews(); render(); }
+  if (a === 'delnews' && n && confirm('Delete this pop-up?')) { news.splice(nCur, 1); nCur = -1; saveNews(); render(); }
+  if (a === 'dupnews' && n) { const c = JSON.parse(JSON.stringify(n)); c.id = n.id + '-b'; c.draft = true; news.splice(nCur + 1, 0, c); saveNews(); render(); }
+  if (a === 'pubnews') publishNews();
+});
+document.addEventListener('change', e => {
+  const t = e.target, n = news[nCur]; if (!n || !(t.dataset.nf || t.dataset.sf)) return;
+  if (t.dataset.nf) { const k = t.dataset.nf, v = t.type === 'checkbox' ? t.checked : t.value.trim();
+    if (k === 'status') { n.draft = v === 'draft'; n.test = v === 'test'; if (v === 'test' && !(cfg.testIds || '').trim()) toast('Add your device code in Settings → Test devices'); } else if (k === 'vmode') { if (v === 'all') { delete n.versions; delete n.minVersion; delete n.maxVersion; } else if (v === 'range') { delete n.versions; n.minVersion = n.minVersion || ''; n._range = 1; } else { delete n.minVersion; delete n.maxVersion; n.versions = n.versions || []; } } else if (k === 'vadd') { if (v) { n.versions = [...new Set([...(n.versions || []), ...v.split(/[ ,]+/).filter(Boolean)])]; } } else if (k === 'pushOn') { if (v) n.push = n.push || { title: n.title || '', text: '', action: 'open' }; else delete n.push; } else if (k === 'pushTitle' || k === 'pushText' || k === 'pushAction') { n.push = n.push || {}; n.push[k === 'pushTitle' ? 'title' : k === 'pushText' ? 'text' : 'action'] = v; } else if (k === 'popup') n.popup = v; else if (k === 'draft') n.draft = v === '1'; else if (k === 'notes') n.notes = t.value.split('\n').map(x => x.trim()).filter(Boolean); else if (k === 'rate') n.rate = v; else if (k === 'ctaLabel' || k === 'ctaUrl') { n.cta = n.cta || {}; n.cta[k === 'ctaLabel' ? 'label' : 'url'] = v; if (!n.cta.label && !n.cta.url) delete n.cta; } else if (v) n[k] = v; else delete n[k]; }
+  if (t.dataset.sf) { const sl = n.slides[+t.dataset.k], k = t.dataset.sf, v = t.value.trim();
+    if (k === 'type') { if (v === 'art') { delete sl.media; sl.art = sl.art || 'ai'; } else sl.media = { type: v, src: (sl.media || {}).src || '' }; } else if (k === 'src') { sl.media = sl.media || { type: 'image' }; sl.media.src = v; } else sl[k] = v; }
+  saveNews(); setTimeout(render, 0);
+});
+async function publishNews() {
+  if (!cfg.token) { view = 'settings'; render(); toast('Add your GitHub token first'); return; }
+  const api = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.newsPath || 'news.json'}`, H = { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' }, json = JSON.stringify(newsJson(), null, 2);
+  try {
+    let sha; const g = await fetch(api + '?ref=' + encodeURIComponent(cfg.branch), { headers: H }); if (g.ok) sha = (await g.json()).sha;
+    const p = await fetch(api, { method: 'PUT', headers: H, body: JSON.stringify({ message: 'Update What’s new pop-ups', content: btoa(unescape(encodeURIComponent(json))), branch: cfg.branch, ...(sha ? { sha } : {}) }) });
+    if (!p.ok) throw new Error((await p.json()).message || p.status);
+    newsPub = JSON.stringify(newsJson()); LS.set('newsPub', newsPub); setConn(true); render(); toast('Pop-ups published — people see them the next time they open Home');
+  } catch (err) { toast('Publish failed: ' + err.message); }
+}
+/* ---------- pack drawer ---------- */
+const FIELDS = [['ruled', 'Line gap'], ['top', 'Lines start'], ['header', 'Header'], ['margin', 'Margin'], ['border', 'Border'], ['grid', 'Grid'], ['dots', 'Dots'], ['cols', 'Columns'], ['rows', 'Rows']];
+const listVal = v => Array.isArray(v) ? v.join(', ') : '';
+function openPack(i) { cur = i; drawPack(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); }
+function closePack() { cur = -1; $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); render(); }
+function drawPack() {
+  const p = packs[cur]; if (!p) return; $('#dTitle').textContent = p.name;
+  let items = '';
+  if (p.type === 'templates') items = p.items.map((t, i) => `<div class="tpl">${svg(t.spec)}<div><label class="f">Template name<input data-tn="${i}" value="${esc(t.name)}"></label><div class="g">${FIELDS.map(([k, l]) => `<label class="f">${l}<input data-sp="${k}" data-ti="${i}" value="${esc(k === 'cols' || k === 'rows' ? listVal(t.spec[k]) : t.spec[k] ?? '')}" placeholder="${k === 'cols' || k === 'rows' ? '0.3, 0.7' : '–'}"></label>`).join('')}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm" data-up="${i}">↑</button><button class="btn sm d" data-rm="${i}">✕</button></div></div>`).join('') + `<button class="btn" data-add="tpl">+ Add template</button><p class="note">Numbers are pixels on a 600-px-wide page. Margin, Columns and Rows also accept 0–1 (0.5 = middle).</p>`;
+  if (p.type === 'stickers') items = `<label class="f">Stickers — emoji or short words, separated by spaces<textarea id="stk">${esc(p.items.join(' '))}</textarea></label><div class="chips">${p.items.map(s => `<span>${esc(s)}</span>`).join('')}</div>`;
+  if (p.type === 'palettes') items = `<label class="f">Colours — hex codes separated by spaces (8 is best)<textarea id="pal">${esc(p.items.join(' '))}</textarea></label><div class="chips">${p.items.map(c => `<span style="background:${esc(c)};color:#fff;text-shadow:0 1px 2px #0008">${esc(c)}</span>`).join('')}</div>`;
+  if (p.type === 'fonts') items = p.items.map((f, i) => `<div class="fnt"><input data-fn="${i}" value="${esc(f.google || f.family || '')}" placeholder="Google Fonts name, e.g. Caveat"><span class="pv" style="font-family:'${esc(f.google || '')}'">Aa Bb Cc 123</span><button class="btn sm d" data-rm="${i}">✕</button></div>`).join('') + `<button class="btn" data-add="font">+ Add font</button><p class="note">Use the exact family name from fonts.google.com. The app downloads it once and keeps it offline.</p>`;
+  $('#dBody').innerHTML = `<div class="grid2"><label class="f">Store category<select id="pCat">${[['featured', 'Featured'], ['exams', 'Exams'], ['study', 'Study'], ['planner', 'Planner'], ['paper', 'Paper'], ['journal', 'Journal'], ['work', 'Work']].map(([k, l]) => `<option value="${k}" ${(p.cat || 'featured') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="f">Exam name (for the Exams tab, e.g. IELTS · TOEFL)<input id="pExam" value="${esc(p.exam || '')}" placeholder="leave empty if not an exam pack"></label></div><div class="grid2"><label class="f">Pack name<input id="pName" value="${esc(p.name)}"></label><label class="f">Short description<input id="pDesc" value="${esc(p.desc || '')}"></label><label class="f">Pack id (keep it the same after publishing)<input id="pId" value="${esc(p.id)}"></label><label class="f">Status<select id="pDraft"><option value="0" ${p.draft ? '' : 'selected'}>Live — visible in the app</option><option value="1" ${p.draft ? 'selected' : ''}>Draft — hidden</option></select></label></div>${items}`;
+  if (p.type === 'fonts') loadFonts(p.items.map(f => f.google));
+}
+function newPack(type, name) {
+  const base = { templates: [{ id: 't1', name: name || 'New template', spec: { ruled: 28, margin: 70 } }], stickers: ['⭐', '✅', '📌'], fonts: [{ google: 'Caveat' }], palettes: ['#111111', '#1a3cff', '#e53935', '#0f9d58', '#8e24aa', '#ff8f00', '#ffe066', '#9be7a8'] }[type];
+  packs.unshift({ id: 'pk-' + slug(name || type) + '-' + Date.now().toString(36).slice(-4), type, name: name || ('New ' + type), desc: '', draft: true, items: JSON.parse(JSON.stringify(base)) }); save(); view = 'packs'; render(); openPack(0);
+}
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button,a,tr'); if (!t) return;
+  if (t.dataset.go) { view = t.dataset.go; render(); if (view === 'requests' && issues == null) loadIssues(); return; }
+  if (t.dataset.open != null && !e.target.closest('button')) return openPack(+t.dataset.open);
+  if (t.dataset.dup != null) { const p = JSON.parse(JSON.stringify(packs[+t.dataset.dup])); p.id += '-copy'; p.name += ' (copy)'; p.draft = true; packs.splice(+t.dataset.dup + 1, 0, p); save(); render(); toast('Duplicated as a draft'); return; }
+  if (t.dataset.ft) { filt.type = t.dataset.ft; render(); return; }
+  if (t.dataset.rf) { reqF = t.dataset.rf; render(); return; }
+  if (t.dataset.rs) { setReq(t.dataset.rs, t.dataset.v); return; }
+  if (t.dataset.mk) { const r = allReq().find(x => x.key === t.dataset.mk); const ty = /sticker/i.test(r.body) ? 'stickers' : /font/i.test(r.body) ? 'fonts' : 'templates'; newPack(ty, r.title.replace(/^[^:]*:\s*/, '')); toast('Draft pack made from the request'); return; }
+  const a = t.dataset.a;
+  if (a === 'newmenu') { const ty = prompt('New pack type: templates, stickers, fonts or palettes', 'templates'); if (['templates', 'stickers', 'fonts', 'palettes'].includes((ty || '').trim())) newPack(ty.trim()); return; }
+  if (a === 'download') { const el = document.createElement('a'); el.href = URL.createObjectURL(new Blob([JSON.stringify(catalogue(), null, 2)], { type: 'application/json' })); el.download = 'index.json'; el.click(); toast('index.json downloaded'); return; }
+  if (a === 'import') { $('#file').click(); return; }
+  if (a === 'refresh') { issues = null; render(); loadIssues(); return; }
+  if (a === 'addreq') { const title = prompt('Request title (e.g. Template: Meal planner)'); if (!title) return; const body = prompt('Details (optional)') || ''; localReq.unshift({ key: 'l' + Date.now(), src: 'Email', title, body: 'Type: ' + (title.split(':')[0] || 'Request') + '\n' + body, at: Date.now() }); LS.set('localReq', localReq); render(); toast('Request added'); return; }
+  if (a === 'test') { try { const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}`, { headers: cfg.token ? { Authorization: 'Bearer ' + cfg.token } : {} }); const j = await r.json(); if (!r.ok) throw new Error(j.message); const can = j.permissions && j.permissions.push; setConn(can); toast(can ? 'Connected — you can publish' : 'Repo found, but the token cannot write'); } catch (err) { setConn(false); toast('Connection failed: ' + err.message); } return; }
+  if (a === 'loadsite') { try { const r = await fetch(siteUrl() + '?t=' + Date.now()); const j = await r.json(); packs = j.packs || []; published = JSON.stringify(catalogue()); LS.set('published', published); save(); render(); toast(`${packs.length} packs loaded from the live site`); } catch { toast('Could not load the live catalogue'); } return; }
+  if (a === 'reset') { if (confirm('Remove all packs, settings and the token from this browser?')) { localStorage.clear(); location.reload(); } return; }
+  const P = packs[cur]; if (!P) return;
+  if (t.dataset.add === 'tpl') { P.items.push({ id: 't' + Date.now().toString(36).slice(-5), name: 'New template', spec: { ruled: 28 } }); save(); drawPack(); }
+  if (t.dataset.add === 'font') { P.items.push({ google: '' }); save(); drawPack(); }
+  if (t.dataset.rm != null) { P.items.splice(+t.dataset.rm, 1); save(); drawPack(); }
+  if (t.dataset.up != null) { const i = +t.dataset.up; if (i > 0) { [P.items[i - 1], P.items[i]] = [P.items[i], P.items[i - 1]]; save(); drawPack(); } }
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { filt.q = e.target.value.toLowerCase(); const pos = e.target.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); } });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.c) { cfg[t.dataset.c] = t.value.trim(); LS.set('cfg', cfg); if (t.dataset.c === 'ntfy') liveAlerts(); if (t.dataset.c === 'adminKey' || t.dataset.c === 'statsUrl') loadStats(true); return; }
+  const P = packs[cur]; if (!P) return;
+  if (t.id === 'pName') { P.name = t.value.trim() || P.name; $('#dTitle').textContent = P.name; }
+  if (t.id === 'pDesc') P.desc = t.value.trim();
+  if (t.id === 'pCat') P.cat = t.value;
+  if (t.id === 'pExam') { const v = t.value.trim(); if (v) P.exam = v; else delete P.exam; }
+  if (t.id === 'pal') P.items = t.value.split(/[\s,]+/).filter(x => /^#[0-9a-f]{3,8}$/i.test(x)).slice(0, 12);
+  if (t.id === 'pId') P.id = slug(t.value) || P.id;
+  if (t.id === 'pDraft') P.draft = t.value === '1';
+  if (t.dataset.tn != null) P.items[+t.dataset.tn].name = t.value.trim() || 'Template';
+  if (t.dataset.sp) { const sp = P.items[+t.dataset.ti].spec, k = t.dataset.sp, v = t.value.trim(); if (!v) delete sp[k]; else if (k === 'cols' || k === 'rows') sp[k] = v.split(/[,\s]+/).map(Number).filter(n => !isNaN(n)); else sp[k] = +v || 0; }
+  if (t.id === 'stk') P.items = t.value.split(/\s+/).filter(Boolean).slice(0, 200);
+  if (t.dataset.fn != null) P.items[+t.dataset.fn] = { google: t.value.trim() };
+  save(); drawPack();
+});
+$('#dClose').onclick = closePack; $('#scrim').onclick = closePack;
+$('#dDel').onclick = () => { const p = packs[cur]; if (p && confirm(`Delete “${p.name}”? People who installed it keep their copy.`)) { packs.splice(cur, 1); save(); closePack(); toast('Pack deleted'); } };
+$('#file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); packs = (j.packs || j).filter(p => p && p.id && p.items); save(); render(); toast(`${packs.length} packs opened`); } catch { toast('That file is not a catalogue'); } e.target.value = ''; };
+function setConn(ok) { $('#cDot').classList.toggle('ok', !!ok); $('#cTx').textContent = ok ? `${cfg.owner}/${cfg.repo}` : 'Not connected'; }
+$('#bPub').onclick = async () => {
+  if (!cfg.token) { view = 'settings'; render(); toast('Add your GitHub token first'); return; }
+  const api = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}`, H = { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' }, json = JSON.stringify(catalogue(), null, 2);
+  $('#bPub').disabled = true;
+  try {
+    let sha; const g = await fetch(api + '?ref=' + encodeURIComponent(cfg.branch), { headers: H }); if (g.ok) sha = (await g.json()).sha;
+    const p = await fetch(api, { method: 'PUT', headers: H, body: JSON.stringify({ message: 'Update Store catalogue', content: btoa(unescape(encodeURIComponent(json))), branch: cfg.branch, ...(sha ? { sha } : {}) }) });
+    if (!p.ok) throw new Error((await p.json()).message || p.status);
+    published = JSON.stringify(catalogue()); lastPub = Date.now(); LS.set('published', published); LS.set('lastPub', lastPub); setConn(true); render(); toast('Published — live in the app within a few minutes');
+  } catch (err) { toast('Publish failed: ' + err.message); }
+  $('#bPub').disabled = false;
+};
+if (cfg.token) setConn(true);
+render(); loadIssues();
+</script>
+</body>
+</html>

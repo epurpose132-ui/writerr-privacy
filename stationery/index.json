@@ -1,0 +1,20 @@
+{
+  "packs": [
+    {
+      "id": "my-study-marks",
+      "type": "stickers",
+      "name": "Study marks",
+      "desc": "Quick margin marks",
+      "items": [
+        "TODO",
+        "KEY",
+        "Exam",
+        "Review",
+        "Revise",
+        "⭐",
+        "✅",
+        "❗"
+      ]
+    }
+  ]
+}
